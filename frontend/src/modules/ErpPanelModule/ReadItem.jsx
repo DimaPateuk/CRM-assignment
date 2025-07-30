@@ -24,6 +24,8 @@ import { useMoney, useDate } from '@/settings';
 import useMail from '@/hooks/useMail';
 import { useNavigate } from 'react-router-dom';
 
+import IsHashStored from '@/IsHashStored';
+
 const Item = ({ item, currentErp }) => {
   const { moneyFormatter } = useMoney();
   return (
@@ -138,6 +140,7 @@ export default function ReadItem({ config, selectedItem }) {
               {currentErp.paymentStatus && translate(currentErp.paymentStatus)}
             </span>
           ),
+          <IsHashStored item={currentErp} />,
         ]}
         extra={[
           <Button

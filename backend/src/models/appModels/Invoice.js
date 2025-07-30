@@ -173,6 +173,14 @@ const invoiceSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+  hash: {
+    type: String,
+    required: false,
+  },
+  txHash: {
+    type: String,
+    required: false,
+  },
 });
 
 invoiceSchema.plugin(require('mongoose-autopopulate'));

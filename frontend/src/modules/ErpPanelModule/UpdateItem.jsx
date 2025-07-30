@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Form, Divider } from 'antd';
 import dayjs from 'dayjs';
 import { Button, Tag } from 'antd';
@@ -15,9 +15,9 @@ import Loading from '@/components/Loading';
 
 import { CloseCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useWallet } from '@/WalletContext';
 
-import { settingsAction } from '@/redux/settings/actions';
-// import { StatusTag } from '@/components/Tag';
+import IsHashStored from '@/IsHashStored';
 
 function SaveForm({ form, translate }) {
   const handelClick = () => {
@@ -26,7 +26,7 @@ function SaveForm({ form, translate }) {
 
   return (
     <Button onClick={handelClick} type="primary" icon={<PlusOutlined />}>
-      {translate('update')}
+      {translate('update')} ddd
     </Button>
   );
 }
@@ -34,6 +34,7 @@ function SaveForm({ form, translate }) {
 export default function UpdateItem({ config, UpdateForm }) {
   const translate = useLanguage();
   let { entity } = config;
+  const wallet = useWallet();
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -80,7 +81,7 @@ export default function UpdateItem({ config, UpdateForm }) {
     }
   };
 
-  const onSubmit = (fieldsValue) => {
+  const onSubmit = async (fieldsValue) => {
     let dataToUpdate = { ...fieldsValue };
     if (fieldsValue) {
       if (fieldsValue.date || fieldsValue.expiredDate) {
@@ -100,13 +101,17 @@ export default function UpdateItem({ config, UpdateForm }) {
       }
     }
 
-    dispatch(erp.update({ entity, id, jsonData: dataToUpdate }));
+    const data = { entity, id, jsonData: dataToUpdate };
+
+    dispatch(erp.update(data));
   };
+
   useEffect(() => {
     if (isSuccess) {
       form.resetFields();
       setSubTotal(0);
       dispatch(erp.resetAction({ actionType: 'update' }));
+
       navigate(`/${entity.toLowerCase()}/read/${id}`);
     }
   }, [isSuccess]);
@@ -148,6 +153,7 @@ export default function UpdateItem({ config, UpdateForm }) {
               {currentErp.paymentStatus && translate(currentErp.paymentStatus)}
             </span>
           ),
+          <IsHashStored item={currentErp} />,
         ]}
         extra={[
           <Button

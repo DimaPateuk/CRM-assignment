@@ -1,0 +1,1 @@
+InvoiceRegistry deployed to: 0x819395Da1Db9E3F209451bdf7C9d71aFe6f912bD

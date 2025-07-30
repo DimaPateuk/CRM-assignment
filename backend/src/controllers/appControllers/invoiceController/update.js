@@ -1,8 +1,6 @@
 const mongoose = require('mongoose');
-
+const crypto = require('crypto');
 const Model = mongoose.model('Invoice');
-
-const custom = require('@/controllers/pdfController');
 
 const { calculate } = require('@/helpers');
 const schema = require('./schemaValidate');
@@ -10,7 +8,7 @@ const schema = require('./schemaValidate');
 const update = async (req, res) => {
   let body = req.body;
 
-  const { error, value } = schema.validate(body);
+  const { error } = schema.validate(body);
   if (error) {
     const { details } = error;
     return res.status(400).json({
@@ -67,9 +65,16 @@ const update = async (req, res) => {
     calculate.sub(total, discount) === credit ? 'paid' : credit > 0 ? 'partially' : 'unpaid';
   body['paymentStatus'] = paymentStatus;
 
+  console.log('body', body);
+
+  const jsonString = JSON.stringify({ id: req.params.id, total, date: body.data });
+  const hash = crypto.createHash('sha256').update(jsonString).digest('hex');
+  console.log('SHA-256 Hash:', hash);
   const result = await Model.findOneAndUpdate({ _id: req.params.id, removed: false }, body, {
     new: true, // return the new result instead of the old one
   }).exec();
+
+  console.log('result', result);
 
   // Returning successfull response
 

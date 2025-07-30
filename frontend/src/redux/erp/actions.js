@@ -1,5 +1,6 @@
 import * as actionTypes from './types';
 import { request } from '@/request';
+import * as InvoiceRegistryUtils from '@/InvoiceRegistry';
 
 export const erp = {
   resetState: () => (dispatch) => {
@@ -76,6 +77,19 @@ export const erp = {
       });
 
       let data = await request.create({ entity, jsonData });
+
+      const dataToHash = {
+        id: data.result._id,
+        client: jsonData.client,
+        data: jsonData.date,
+        total: jsonData.items.reduce((acc, item) => acc + item.total, 0),
+      };
+
+      const transactionInfo = await InvoiceRegistryUtils.storeHashOfObject(dataToHash);
+      jsonData['hash'] = transactionInfo.dataHash;
+      jsonData['txHash'] = transactionInfo.txHash;
+
+      data = await request.update({ entity, id: dataToHash.id, jsonData });
 
       if (data.success === true) {
         dispatch({
@@ -161,6 +175,19 @@ export const erp = {
         keyState: 'update',
         payload: null,
       });
+
+      const dataToHash = {
+        id,
+        client: jsonData.client,
+        data: jsonData.date,
+        total: jsonData.items.reduce((acc, item) => acc + item.total, 0),
+      };
+      console.log(InvoiceRegistryUtils);
+      if (!(await InvoiceRegistryUtils.checkHashOfObject(dataToHash))) {
+        const transactionInfo = await InvoiceRegistryUtils.storeHashOfObject(dataToHash);
+        jsonData['hash'] = transactionInfo.dataHash;
+        jsonData['txHash'] = transactionInfo.txHash;
+      }
 
       let data = await request.update({ entity, id, jsonData });
 

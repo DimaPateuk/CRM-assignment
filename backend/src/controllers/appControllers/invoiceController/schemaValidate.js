@@ -21,6 +21,8 @@ const schema = Joi.object({
     )
     .required(),
   taxRate: Joi.alternatives().try(Joi.number(), Joi.string()).required(),
+  hash: Joi.string().optional(),
+  txHash: Joi.string().optional(),
 });
 
 module.exports = schema;

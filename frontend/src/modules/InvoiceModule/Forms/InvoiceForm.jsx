@@ -216,7 +216,7 @@ function LoadInvoiceForm({ subTotal = 0, current = null }) {
           <Col className="gutter-row" span={5}>
             <Form.Item>
               <Button type="primary" htmlType="submit" icon={<PlusOutlined />} block>
-                {translate('Save')}
+                {translate('Save')} sss
               </Button>
             </Form.Item>
           </Col>

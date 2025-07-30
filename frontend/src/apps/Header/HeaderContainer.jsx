@@ -12,6 +12,8 @@ import { FILE_BASE_URL } from '@/config/serverApiConfig';
 
 import useLanguage from '@/locale/useLanguage';
 
+import ConnectWalletButton from '@/ConnectWalletButton';
+
 export default function HeaderContent() {
   const currentAdmin = useSelector(selectCurrentAdmin);
   const { Header } = Layout;
@@ -91,6 +93,7 @@ export default function HeaderContent() {
         flexDirection: 'row-reverse',
         justifyContent: 'flex-start',
         gap: ' 15px',
+        alignItems: 'center',
       }}
     >
       <Dropdown
@@ -118,9 +121,7 @@ export default function HeaderContent() {
         </Avatar>
         {/* </Badge> */}
       </Dropdown>
-
-      {/* <AppsButton /> */}
-
+      <ConnectWalletButton />
     </Header>
   );
 }
