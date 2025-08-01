@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-
 const Model = mongoose.model('Invoice');
 
 const { calculate } = require('@/helpers');
@@ -46,8 +45,6 @@ const create = async (req, res) => {
 
   body['paymentStatus'] = paymentStatus;
   body['createdBy'] = req.admin._id;
-
-  // Creating a new document in the collection
   const result = await new Model(body).save();
   const fileId = 'invoice-' + result._id + '.pdf';
   const updateResult = await Model.findOneAndUpdate(
@@ -58,6 +55,8 @@ const create = async (req, res) => {
     }
   ).exec();
   // Returning successfull response
+
+  console.log('----updateResult', updateResult);
 
   increaseBySettingKey({
     settingKey: 'last_invoice_number',
